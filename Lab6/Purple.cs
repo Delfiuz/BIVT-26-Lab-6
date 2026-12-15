@@ -1,11 +1,24 @@
 ﻿using System;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Lab6
 {
     public class Purple
     {
         #region  place for your methods (4+)
-
+        public string Reverse(string t, int a, int b)
+        {
+            string xd = "";
+            foreach (char c in t[a..b]) xd = xd + c;
+            return t[..a] + xd + t[b..];
+        }
+        public string Reverse(string t)
+        {
+            string xd = "";
+            foreach (char c in t) xd = xd + c;
+            return xd;
+        }
+        public string AddSpaces()
 
         #endregion
         
