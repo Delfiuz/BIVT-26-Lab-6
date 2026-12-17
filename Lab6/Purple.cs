@@ -40,9 +40,16 @@ namespace Lab6
             }
             return MakeText(input, spaces);
         }
+        public string MakeText(string[] word)
+        {
+            int[] wow = new int[word.Length - 1];
+            Array.Fill(wow, 1);
+            return MakeText(word, wow);
+        }
         public string MakeText(string[] word, int[] spac)
         {
             if (word.Length == 0 || spac.Length == 0) return "";
+            if (word.Length != spac.Length + 1) return string.Concat(word);
             string xd = "";
             foreach((string s, int i) in word.Zip(spac))
             {
@@ -178,12 +185,25 @@ namespace Lab6
         public int Task5(char[][] symbols, ref string[][] words, out string[] texts)
         {
             int answer = 0;
-            texts = null;
-            
-            // code here
-
-            
-            // end
+            texts = new string[symbols.Length];
+            string[][] xd = new string[symbols.Length][];
+            for (int i = 0; i < symbols.Length; i++)
+            {
+                texts[i] = string.Concat(symbols[i]);
+                xd[i] = GetWords(texts[i].ToLower()); 
+                texts[i] = Regex.Replace(texts[i], @"(?<=[.!?]) ", "\r\n");
+                foreach (string s in xd[i])
+                {
+                    if (Regex.IsMatch(s, @"[\p{L}-']+"))
+                    {
+                        if (!words[i].Contains(s))
+                        {
+                            answer++;
+                            words[i] = words[i].Append(s).ToArray();
+                        }
+                    }
+                }
+            }
             
             return answer;
         }
