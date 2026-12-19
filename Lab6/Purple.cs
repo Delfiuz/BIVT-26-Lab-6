@@ -127,7 +127,7 @@ namespace Lab6
             for (int i = 0; i < text.Length; i++)
             {
                 current += text[i];
-                if (IsEnd(text[i]) && (i == text.Length - 1 || !IsEnd(text[i + 1])))
+                if (IsSentenceEnd(text, i) && (i == text.Length - 1 || !IsEnd(text[i + 1])))
                 {
                     current = current.Trim();
                     if (current != "")
@@ -146,7 +146,18 @@ namespace Lab6
             }
             return sentences;
         }
-
+        private bool IsSentenceEnd(string text, int i)
+        {
+            if (!IsEnd(text[i]))
+            {
+                return false;
+            }
+            if (text[i] == '.' && i > 0 && i + 1 < text.Length && char.IsDigit(text[i - 1]) && char.IsDigit(text[i + 1]))
+            {
+                return false;
+            }
+            return true;
+        }
         #endregion
 
         public string Task1(string text)
