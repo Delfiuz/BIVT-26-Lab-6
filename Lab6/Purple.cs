@@ -120,7 +120,9 @@ namespace Lab6
         {
             string raw = new string(symbols).Trim();
 
-            return Regex.Replace(raw, @"([.!?]+)(?![.!?])[\p{Z}\t\r\n]*(?=\S)", "$1\r\n");
+            return Regex.Replace(raw,
+                @"((?:[!?]|(?<!\d)\.|\.(?!\d))+)(?![.!?])[\p{Z}\t\r\n]*(?=\S)",
+                "$1\r\n");
         }
 
 
