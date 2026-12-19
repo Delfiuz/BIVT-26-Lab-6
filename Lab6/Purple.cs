@@ -1,227 +1,163 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Lab6
 {
     public class Purple
     {
         #region  place for your methods (4+)
-
-        // uno
-        public string Reverse(string text, int start, int end)
-        {
-            if (text == null || start < 0 || end >= text.Length || start > end)
-                return null;
-
-            char[] chars = text.ToCharArray();
-            while (start < end)
-            {
-                char temp = chars[start];
-                chars[start] = chars[end];
-                chars[end] = temp;
-                start++;
-                end--;
-            }
-
-            return new string(chars);
-        }
-
         private bool IsWordChar(char c)
         {
-            return char.IsLetter(c) || c == '-' || c == '\'';
+            return char.IsLetterOrDigit(c) || c == '-' || c == '\'' || c == '`';
         }
-
-        private bool HasLetter(string s)
+        private bool IsWord(string s)
         {
-            for (int i = 0; i < s.Length; i++)
+            bool hasLetter = false;
+            foreach (char c in s)
             {
-                if (char.IsLetter(s[i]))
-                    return true;
+                if (char.IsDigit(c))
+                {
+                    return false;
+                }
+                if (char.IsLetter(c))
+                {
+                    hasLetter = true;
+                }
             }
-            return false;
+            return hasLetter;
         }
-
-        // dos
-        public string AddSpaces(string input, int lineSize)
+        private string[] GetWords(string text)
         {
-            if (input == null || lineSize <= 0)
-                return null;
-
-            string[] words = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length == 0)
-                return string.Empty;
-
-            if (words.Length == 1)
-                return words[0].Length <= lineSize ? words[0] : null;
-
-            int wordsLength = 0;
-            for (int i = 0; i < words.Length; i++)
-                wordsLength += words[i].Length;
-
-            int gaps = words.Length - 1;
-            if (wordsLength + gaps > lineSize)
-                return null;
-
-            int totalSpaces = lineSize - wordsLength;
-            int baseSpaces = totalSpaces / gaps;
-            int extraSpaces = totalSpaces % gaps;
-
-            StringBuilder sb = new StringBuilder(lineSize);
-            sb.Append(words[0]);
-
-            for (int i = 1; i < words.Length; i++)
-            {
-                int spacesToAdd = baseSpaces + (i <= extraSpaces ? 1 : 0);
-                sb.Append(' ', spacesToAdd);
-                sb.Append(words[i]);
-            }
-
-            return sb.ToString();
-        }
-
-        // tres
-        public char[] GetUnmatchedCodes(string text, int n)
-        {
-            if (text == null || n < 0)
-                return null;
-
-            if (n == 0)
-                return new char[0];
-
-            List<char> codes = new List<char>(n);
-            for (int code = 32; code <= 126 && codes.Count < n; code++)
-            {
-                char candidate = (char)code;
-                if (!text.Contains(candidate))
-                    codes.Add(candidate);
-            }
-
-            return codes.Count == n ? codes.ToArray() : null;
-        }
-
-        // cuatro
-        public string[] GetWords(string text)
-        {
-            if (text == null)
-                return null;
-
-            List<string> words = new List<string>();
+            string[] words = new string[0];
             int i = 0;
-
             while (i < text.Length)
             {
                 if (IsWordChar(text[i]))
                 {
                     int start = i;
                     while (i < text.Length && IsWordChar(text[i]))
+                    {
                         i++;
-
-                    string token = text.Substring(start, i - start).Trim('-', '\'');
-                    if (token.Length > 0 && HasLetter(token))
-                        words.Add(token);
+                    }
+                    string token = text.Substring(start, i - start);
+                    if (IsWord(token))
+                    {
+                        Array.Resize(ref words, words.Length + 1);
+                        words[words.Length - 1] = token;
+                    }
                 }
-                else
+                else i++;
+            }
+            return words;
+        }
+        private string Reverse(string text, int start, int end)
+        {
+            if (start < 0 || end >= text.Length || start > end)
+            {
+                return null;
+            }
+            char[] chars = text.ToCharArray();
+            Array.Reverse(chars, start, end - start + 1);
+            return new string(chars);
+        }
+        private string AddSpaces(string input, int lineSize)
+        {
+            string[] parts = input.Split(' ');
+            if (parts.Length == 1 || input.Length >= lineSize)
+            {
+                return input;
+            }
+            int letters = 0;
+            foreach (string p in parts)
+            {
+                letters += p.Length;
+            }
+            int gaps = parts.Length - 1;
+            int spaces = lineSize - letters;
+            string result = "";
+            for (int i = 0; i < parts.Length; i++)
+            {
+                result += parts[i];
+                if (i < gaps)
                 {
-                    i++;
+                    int count = spaces / gaps;
+                    if (i < spaces % gaps)
+                    {
+                        count++;
+                    }
+                    result += new string(' ', count);
                 }
             }
-
-            return words.ToArray();
+            return result;
         }
-
+        private char[] GetUnmatchedCodes(string text, int n)
+        {
+            char[] codes = new char[0];
+            for (int c = 32; c <= 126 && codes.Length < n; c++)
+            {
+                if (text.IndexOf((char)c) < 0)
+                {
+                    Array.Resize(ref codes, codes.Length + 1);
+                    codes[codes.Length - 1] = (char)c;
+                }
+            }
+            return codes;
+        }
         private int CountSyllables(string word)
         {
-            const string vowels = "аеёиоуыэюяaeiouyАЕЁИОУЫЭЮЯAEIOUY";
             int count = 0;
-
-            for (int i = 0; i < word.Length; i++)
+            foreach (char c in word)
             {
-                if (vowels.IndexOf(word[i]) >= 0)
+                if ("аеёиоуыэюяaeiouy".IndexOf(char.ToLower(c)) >= 0)
+                {
                     count++;
+                }
             }
-
-            return count == 0 ? 1 : count;
+            if (count == 0) count = 1;
+            return count;
         }
 
-        // cinco
-        private string ReconstructArticle(char[] chars)
+        private bool IsEnd(char c)
         {
-            List<string> sentences = new List<string>();
-            StringBuilder current = new StringBuilder();
-            int i = 0;
-
-            while (i < chars.Length)
-            {
-                char c = chars[i];
-                current.Append(c);
-
-                if (c == '.' || c == '!' || c == '?')
-                {
-                    i++;
-                    while (i < chars.Length && (chars[i] == '.' || chars[i] == '!' || chars[i] == '?'))
-                    {
-                        current.Append(chars[i]);
-                        i++;
-                    }
-
-                    string sentence = current.ToString().Trim(' ');
-                    if (sentence.Length > 0)
-                        sentences.Add(sentence);
-
-                    current.Clear();
-                }
-                else
-                {
-                    i++;
-                }
-            }
-
-            string tail = current.ToString().Trim(' ');
-            if (tail.Length > 0)
-                sentences.Add(tail);
-
-            return string.Join("\n", sentences);
+            return c == '.' || c == '!' || c == '?';
         }
-
-        private int UpdateArticleWords(string articleText, ref string[] existingWords)
+        private string[] GetSentences(string text)
         {
-            List<string> uniqueWords = new List<string>();
-            HashSet<string> seen = new HashSet<string>();
-
-            if (existingWords != null)
+            string[] sentences = new string[0];
+            string current = "";
+            for (int i = 0; i < text.Length; i++)
             {
-                for (int i = 0; i < existingWords.Length; i++)
+                current += text[i];
+                if (IsSentenceEnd(text, i) && (i == text.Length - 1 || !IsEnd(text[i + 1])))
                 {
-                    if (string.IsNullOrWhiteSpace(existingWords[i]))
-                        continue;
-
-                    string normalized = existingWords[i].Trim().ToLower();
-                    if (normalized.Length > 0 && seen.Add(normalized))
-                        uniqueWords.Add(normalized);
-                }
-            }
-
-            string[] extracted = GetWords(articleText);
-            int addedCount = 0;
-
-            if (extracted != null)
-            {
-                for (int i = 0; i < extracted.Length; i++)
-                {
-                    string lower = extracted[i].ToLower();
-                    if (seen.Add(lower))
+                    current = current.Trim();
+                    if (current != "")
                     {
-                        uniqueWords.Add(lower);
-                        addedCount++;
+                        Array.Resize(ref sentences, sentences.Length + 1);
+                        sentences[sentences.Length - 1] = current;
                     }
+                    current = "";
                 }
             }
-
-            existingWords = uniqueWords.ToArray();
-            return addedCount;
+            current = current.Trim();
+            if (current != "")
+            {
+                Array.Resize(ref sentences, sentences.Length + 1);
+                sentences[sentences.Length - 1] = current;
+            }
+            return sentences;
         }
-
+        private bool IsSentenceEnd(string text, int i)
+        {
+            if (!IsEnd(text[i]))
+            {
+                return false;
+            }
+            if (text[i] == '.' && i > 0 && i + 1 < text.Length && char.IsDigit(text[i - 1]) && char.IsDigit(text[i + 1]))
+            {
+                return false;
+            }
+            return true;
+        }
         #endregion
 
         public string Task1(string text)
@@ -229,211 +165,149 @@ namespace Lab6
             string answer = null;
 
             // code here
-            if (text != null)
+            answer = text;
+            int i = 0;
+            while (i < answer.Length)
             {
-                string current = text;
-                int i = 0;
-
-                while (i < current.Length)
+                if (IsWordChar(answer[i]))
                 {
-                    if (IsWordChar(current[i]))
-                    {
-                        int start = i;
-                        while (i < current.Length && IsWordChar(current[i]))
-                            i++;
-
-                        int end = i - 1;
-                        if (HasLetter(current.Substring(start, end - start + 1)))
-                            current = Reverse(current, start, end);
-                    }
-                    else
+                    int start = i;
+                    while (i < answer.Length && IsWordChar(answer[i]))
                     {
                         i++;
                     }
+                    if (IsWord(answer.Substring(start, i - start)))
+                    {
+                        answer = Reverse(answer, start, i - 1);
+                    }
                 }
-
-                answer = current;
+                else i++;
             }
             // end
 
             return answer;
         }
-
         public string[] Task2(string text, int lineSize)
         {
             string[] answer = null;
 
             // code here
-            if (text != null && lineSize > 0)
+            if (lineSize <= 0)
             {
-                string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (words.Length == 0)
+                return null;
+            }
+            string[] words = text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] lines = new string[0];
+            string line = "";
+            foreach (string w in words)
+            {
+                if (line == "")
                 {
-                    answer = new string[0];
+                    line = w;
+                }
+                else if (line.Length + 1 + w.Length <= lineSize)
+                {
+                    line += " " + w;
                 }
                 else
                 {
-                    List<string> lines = new List<string>();
-                    List<string> currentLine = new List<string>();
-                    int currentLength = 0;
-                    bool valid = true;
-
-                    for (int i = 0; i < words.Length; i++)
-                    {
-                        string word = words[i];
-                        if (word.Length > lineSize)
-                        {
-                            valid = false;
-                            break;
-                        }
-
-                        if (currentLine.Count == 0)
-                        {
-                            currentLine.Add(word);
-                            currentLength = word.Length;
-                        }
-                        else if (currentLength + 1 + word.Length <= lineSize)
-                        {
-                            currentLine.Add(word);
-                            currentLength += 1 + word.Length;
-                        }
-                        else
-                        {
-                            string formatted = AddSpaces(string.Join(" ", currentLine), lineSize);
-                            if (formatted == null)
-                            {
-                                valid = false;
-                                break;
-                            }
-
-                            lines.Add(formatted);
-                            currentLine.Clear();
-                            currentLine.Add(word);
-                            currentLength = word.Length;
-                        }
-                    }
-
-                    if (valid && currentLine.Count > 0)
-                    {
-                        string lastFormatted = AddSpaces(string.Join(" ", currentLine), lineSize);
-                        if (lastFormatted == null)
-                            valid = false;
-                        else
-                            lines.Add(lastFormatted);
-                    }
-
-                    if (valid)
-                        answer = lines.ToArray();
+                    Array.Resize(ref lines, lines.Length + 1);
+                    lines[lines.Length - 1] = line;
+                    line = w;
                 }
             }
+            if (line != "")
+            {
+                Array.Resize(ref lines, lines.Length + 1);
+                lines[lines.Length - 1] = line;
+            }
+            for (int i = 0; i < lines.Length - 1; i++)
+            {
+                lines[i] = AddSpaces(lines[i], lineSize);
+            }
+            answer = lines;
             // end
 
             return answer;
         }
-
         public string Task3(string text, int n, out (string, char)[] table)
         {
             string answer = null;
             table = null;
 
             // code here
-            if (text != null && n >= 0)
+            if (n < 0)
             {
-                if (n == 0)
+                return null;
+            }
+            string[] pairs = new string[0];
+            int[] counts = new int[0];
+            for (int i = 0; i < text.Length - 1; i++)
+            {
+                if (char.IsLetter(text[i]) && char.IsLetter(text[i + 1]))
                 {
-                    table = new (string, char)[0];
-                    answer = text;
-                }
-                else
-                {
-                    char[] codes = GetUnmatchedCodes(text, n);
-                    if (codes != null)
+                    string pair = text.Substring(i, 2);
+                    int pos = Array.IndexOf(pairs, pair);
+                    if (pos == -1)
                     {
-                        Dictionary<string, (int Count, int FirstIndex)> stats = new Dictionary<string, (int, int)>();
-                        for (int i = 0; i < text.Length - 1; i++)
-                        {
-                            if (char.IsLetter(text[i]) && char.IsLetter(text[i + 1]))
-                            {
-                                string pair = text.Substring(i, 2);
-                                if (stats.TryGetValue(pair, out var entry))
-                                    stats[pair] = (entry.Count + 1, entry.FirstIndex);
-                                else
-                                    stats[pair] = (1, i);
-                            }
-                        }
-
-                        if (stats.Count >= n)
-                        {
-                            List<(string Pair, int Count, int FirstIndex)> pairs = new List<(string, int, int)>(stats.Count);
-                            foreach (var kv in stats)
-                                pairs.Add((kv.Key, kv.Value.Count, kv.Value.FirstIndex));
-
-                            pairs.Sort((a, b) =>
-                            {
-                                int cmp = b.Count.CompareTo(a.Count);
-                                return cmp != 0 ? cmp : a.FirstIndex.CompareTo(b.FirstIndex);
-                            });
-
-                            (string, char)[] tempTable = new (string, char)[n];
-                            string compressed = text;
-
-                            for (int i = 0; i < n; i++)
-                            {
-                                string pair = pairs[i].Pair;
-                                char code = codes[i];
-                                tempTable[i] = (pair, code);
-                                compressed = compressed.Replace(pair, code.ToString());
-                            }
-
-                            table = tempTable;
-                            answer = compressed;
-                        }
+                        Array.Resize(ref pairs, pairs.Length + 1);
+                        Array.Resize(ref counts, counts.Length + 1);
+                        pairs[pairs.Length - 1] = pair;
+                        counts[counts.Length - 1] = 1;
+                    }
+                    else
+                    {
+                        counts[pos]++;
                     }
                 }
+            }
+            char[] codes = GetUnmatchedCodes(text, n);
+            int size = Math.Min(n, Math.Min(pairs.Length, codes.Length));
+            table = new (string, char)[size];
+            answer = text;
+            for (int k = 0; k < size; k++)
+            {
+                int best = 0;
+                for (int j = 1; j < pairs.Length; j++)
+                {
+                    if (counts[j] > counts[best])
+                    {
+                        best = j;
+                    }
+                }
+                table[k] = (pairs[best], codes[k]);
+                answer = answer.Replace(pairs[best], codes[k].ToString());
+                counts[best] = -1;
             }
             // end
 
             return answer;
-        }
-
+        } 
         public int[,] Task4(string text)
         {
             int[,] answer = null;
 
             // code here
-            if (text != null)
+            string[] words = GetWords(text);
+            int max = 0;
+            foreach (string w in words)
             {
-                string[] words = GetWords(text);
-                if (words == null || words.Length == 0)
+                int s = CountSyllables(w);
+                if (s > max)
                 {
-                    answer = new int[0, 2];
+                    max = s;
                 }
-                else
-                {
-                    Dictionary<int, int> syllableCounts = new Dictionary<int, int>();
-                    int maxSyllables = 0;
+            }
 
-                    for (int i = 0; i < words.Length; i++)
-                    {
-                        int syllables = CountSyllables(words[i]);
-                        if (syllables > maxSyllables)
-                            maxSyllables = syllables;
+            answer = new int[max, 2];
+            for (int k = 0; k < max; k++)
+            {
+                answer[k, 0] = k + 1;
+            }
 
-                        if (syllableCounts.ContainsKey(syllables))
-                            syllableCounts[syllables]++;
-                        else
-                            syllableCounts[syllables] = 1;
-                    }
-
-                    int[,] result = new int[maxSyllables, 2];
-                    for (int s = 1; s <= maxSyllables; s++)
-                    {
-                        result[s - 1, 0] = s;
-                        result[s - 1, 1] = syllableCounts.ContainsKey(s) ? syllableCounts[s] : 0;
-                    }
-
-                    answer = result;
-                }
+            foreach (string w in words)
+            {
+                answer[CountSyllables(w) - 1, 1]++;
             }
             // end
 
@@ -446,29 +320,27 @@ namespace Lab6
             texts = null;
 
             // code here
-            if (symbols != null && words != null && symbols.Length == words.Length)
+            if (symbols.Length != words.Length)
             {
-                string[] reconstructed = new string[symbols.Length];
-                int totalAdded = 0;
-                bool valid = true;
-
-                for (int i = 0; i < symbols.Length; i++)
+                return 0;
+            }
+            texts = new string[symbols.Length];
+            for (int i = 0; i < symbols.Length; i++)
+            {
+                string article = new string(symbols[i]);
+                texts[i] = string.Join(Environment.NewLine, GetSentences(article));
+                string[] list = words[i];
+                foreach (string w in GetWords(article))
                 {
-                    if (symbols[i] == null)
+                    string lower = w.ToLower();
+                    if (Array.IndexOf(list, lower) == -1)
                     {
-                        valid = false;
-                        break;
+                        Array.Resize(ref list, list.Length + 1);
+                        list[list.Length - 1] = lower;
+                        answer++;
                     }
-
-                    reconstructed[i] = ReconstructArticle(symbols[i]);
-                    totalAdded += UpdateArticleWords(reconstructed[i], ref words[i]);
                 }
-
-                if (valid)
-                {
-                    texts = reconstructed;
-                    answer = totalAdded;
-                }
+                words[i] = list;
             }
             // end
 
