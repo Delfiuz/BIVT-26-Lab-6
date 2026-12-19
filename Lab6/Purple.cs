@@ -334,7 +334,8 @@ namespace Lab6
                     for (int j = 0; j < s.Length; j++)
                     {
                         cur += s[j];
-                        if (s[j] == '.' || s[j] == '!' || s[j] == '?')
+                        bool end = (s[j] == '!' || s[j] == '?') || (s[j] == '.' && (j == s.Length - 1 || s[j + 1] == ' '));
+                        if (end)
                         {
                             Array.Resize(ref sent, sc + 1);
                             sent[sc] = cur.Trim();
