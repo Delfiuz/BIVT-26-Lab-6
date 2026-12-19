@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +7,7 @@ namespace Lab6
 {
     public class Purple
     {
-        #region place for your methods (4+)
+        #region  place for your methods (4+)
 
         public string Reverse(string text, int start, int end)
         {
@@ -16,7 +15,6 @@ namespace Lab6
                 return text;
 
             char[] chars = text.ToCharArray();
-
             while (start < end)
             {
                 char temp = chars[start];
@@ -35,20 +33,14 @@ namespace Lab6
                 return null;
 
             string trimmed = input.Trim();
-
             if (trimmed.Length == 0 || trimmed.Length >= lineSize)
                 return trimmed;
 
-            string[] words = trimmed.Split(
-                new[] { ' ' },
-                StringSplitOptions.RemoveEmptyEntries
-            );
-
+            string[] words = trimmed.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length <= 1)
                 return trimmed;
 
             int lettersLength = 0;
-
             for (int i = 0; i < words.Length; i++)
                 lettersLength += words[i].Length;
 
@@ -58,11 +50,9 @@ namespace Lab6
             int extraSpaces = totalSpaces % gaps;
 
             StringBuilder sb = new StringBuilder(lineSize);
-
             for (int i = 0; i < words.Length; i++)
             {
                 sb.Append(words[i]);
-
                 if (i < gaps)
                 {
                     int spaces = baseSpaces + (i < extraSpaces ? 1 : 0);
@@ -84,7 +74,6 @@ namespace Lab6
             for (int code = 32; code <= 126 && codes.Count < n; code++)
             {
                 char c = (char)code;
-
                 if (!used.Contains(c))
                     codes.Add(c);
             }
@@ -105,12 +94,10 @@ namespace Lab6
                 if (IsTokenChar(text[i]))
                 {
                     int start = i;
-
                     while (i < text.Length && IsTokenChar(text[i]))
                         i++;
 
                     string candidate = text.Substring(start, i - start).Trim('-', '\'');
-
                     if (HasLetter(candidate) && !HasDigit(candidate))
                         words.Add(candidate);
                 }
@@ -135,7 +122,6 @@ namespace Lab6
                 if (char.IsLetter(token[i]))
                     return true;
             }
-
             return false;
         }
 
@@ -146,23 +132,49 @@ namespace Lab6
                 if (char.IsDigit(token[i]))
                     return true;
             }
-
             return false;
         }
 
         private static int CountSyllables(string word)
         {
             const string vowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY";
-
             int count = 0;
-
             for (int i = 0; i < word.Length; i++)
             {
                 if (vowels.IndexOf(word[i]) >= 0)
                     count++;
             }
-
             return count == 0 ? 1 : count;
+        }
+
+        private static string FindMostFrequentPair(string text, HashSet<char> reservedCodes)
+        {
+            Dictionary<string, (int count, int firstIndex)> freq =
+                new Dictionary<string, (int, int)>(StringComparer.Ordinal);
+
+            for (int i = 0; i < text.Length - 1; i++)
+            {
+                char a = text[i];
+                char b = text[i + 1];
+                if (char.IsLetter(a) && char.IsLetter(b) &&
+                    !reservedCodes.Contains(a) && !reservedCodes.Contains(b))
+                {
+                    string pair = text.Substring(i, 2);
+                    if (freq.TryGetValue(pair, out var entry))
+                        freq[pair] = (entry.count + 1, entry.firstIndex);
+                    else
+                        freq[pair] = (1, i);
+                }
+            }
+
+            if (freq.Count == 0)
+                return null;
+
+            return freq
+                .OrderByDescending(kv => kv.Value.count)
+                .ThenBy(kv => kv.Value.firstIndex)
+                .First()
+                .Key;
         }
 
         private static string FormatArticleSentences(char[] raw)
@@ -176,7 +188,6 @@ namespace Lab6
             for (int i = 0; i < raw.Length; i++)
             {
                 char c = raw[i];
-
                 if (newLinePending)
                 {
                     if (c == ' ' || c == '\r' || c == '\n' || c == '\t')
@@ -187,11 +198,8 @@ namespace Lab6
                 }
 
                 sb.Append(c);
-
                 if ((c == '.' || c == '!' || c == '?') &&
-                    (i + 1 >= raw.Length || raw[i + 1] == ' ' ||
-                     raw[i + 1] == '\r' || raw[i + 1] == '\n' ||
-                     raw[i + 1] == '\t'))
+                    (i + 1 >= raw.Length || raw[i + 1] == ' ' || raw[i + 1] == '\r' || raw[i + 1] == '\n' || raw[i + 1] == '\t'))
                 {
                     newLinePending = true;
                 }
@@ -206,6 +214,7 @@ namespace Lab6
         {
             string answer = null;
 
+            // code here
             if (string.IsNullOrEmpty(text))
                 return null;
 
@@ -217,25 +226,19 @@ namespace Lab6
                 if (IsTokenChar(answer[i]))
                 {
                     int start = i;
-
                     while (i < answer.Length && IsTokenChar(answer[i]))
                         i++;
 
                     int left = start;
                     int right = i - 1;
-
-                    while (left <= right &&
-                           (answer[left] == '-' || answer[left] == '\''))
+                    while (left <= right && (answer[left] == '-' || answer[left] == '\''))
                         left++;
-
-                    while (right >= left &&
-                           (answer[right] == '-' || answer[right] == '\''))
+                    while (right >= left && (answer[right] == '-' || answer[right] == '\''))
                         right--;
 
                     if (left < right)
                     {
                         string token = answer.Substring(left, right - left + 1);
-
                         if (HasLetter(token) && !HasDigit(token))
                             answer = Reverse(answer, left, right);
                     }
@@ -245,6 +248,7 @@ namespace Lab6
                     i++;
                 }
             }
+            // end
 
             return answer;
         }
@@ -253,14 +257,11 @@ namespace Lab6
         {
             string[] answer = null;
 
+            // code here
             if (string.IsNullOrWhiteSpace(text) || lineSize <= 0)
                 return null;
 
-            string[] tokens = text.Split(
-                new[] { ' ', '\t', '\r', '\n' },
-                StringSplitOptions.RemoveEmptyEntries
-            );
-
+            string[] tokens = text.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length == 0)
                 return null;
 
@@ -270,7 +271,6 @@ namespace Lab6
             for (int i = 0; i < tokens.Length; i++)
             {
                 string token = tokens[i];
-
                 if (current.Length == 0)
                 {
                     current.Append(token);
@@ -291,6 +291,7 @@ namespace Lab6
                 lines.Add(current.ToString());
 
             answer = lines.ToArray();
+            // end
 
             return answer;
         }
@@ -300,6 +301,7 @@ namespace Lab6
             string answer = null;
             table = null;
 
+            // code here
             if (string.IsNullOrEmpty(text) || n < 0)
                 return null;
 
@@ -309,128 +311,91 @@ namespace Lab6
                 return text;
             }
 
-            Dictionary<string, int> freq =
-                new Dictionary<string, int>(StringComparer.Ordinal);
-
-            for (int i = 0; i < text.Length - 1; i++)
-            {
-                if (char.IsLetter(text[i]) && char.IsLetter(text[i + 1]))
-                {
-                    string pair = text.Substring(i, 2);
-
-                    freq[pair] = freq.TryGetValue(pair, out int c) ? c + 1 : 1;
-                }
-            }
-
-            string[] topPairs = freq
-                .OrderByDescending(kv => kv.Value)
-                .ThenBy(kv => kv.Key, StringComparer.Ordinal)
-                .Take(n)
-                .Select(kv => kv.Key)
-                .ToArray();
-
-            char[] codes = GetUnmatchedCodes(text, topPairs.Length);
-            int actualCount = Math.Min(topPairs.Length, codes.Length);
-
-            table = new (string, char)[actualCount];
+            char[] codes = GetUnmatchedCodes(text, n);
+            HashSet<char> reservedCodes = new HashSet<char>(codes);
+            List<(string, char)> pairs = new List<(string, char)>();
             answer = text;
 
-            for (int i = 0; i < actualCount; i++)
+            for (int step = 0; step < n && step < codes.Length; step++)
             {
-                table[i] = (topPairs[i], codes[i]);
-                answer = answer.Replace(topPairs[i], codes[i].ToString());
+                string bestPair = FindMostFrequentPair(answer, reservedCodes);
+                if (bestPair == null)
+                    break;
+
+                char code = codes[step];
+                pairs.Add((bestPair, code));
+                answer = answer.Replace(bestPair, code.ToString());
             }
 
-            return answer;
-        }
-
-        public int[,] Task4(string text)
-        {
-            int[,] answer = null;
-
-            if (string.IsNullOrEmpty(text))
-                return null;
-
-            string[] words = GetWords(text);
-
-            if (words.Length == 0)
-                return null;
-
-            Dictionary<int, int> bySyllables = new Dictionary<int, int>();
-            int maxSyllables = 0;
-
-            for (int i = 0; i < words.Length; i++)
-            {
-                int syllables = CountSyllables(words[i]);
-
-                if (syllables > maxSyllables)
-                    maxSyllables = syllables;
-
-                bySyllables[syllables] =
-                    bySyllables.TryGetValue(syllables, out int c) ? c + 1 : 1;
-            }
-
-            answer = new int[maxSyllables, 2];
-
-            for (int s = 1; s <= maxSyllables; s++)
-            {
-                answer[s - 1, 0] = s;
-                answer[s - 1, 1] =
-                    bySyllables.TryGetValue(s, out int c) ? c : 0;
-            }
-
-            return answer;
-        }
-
-        public int Task5(char[][] symbols, ref string[][] words, out string[] texts)
-        {
-            int answer = 0;
-            texts = null;
-
-            if (symbols == null)
-                return 0;
-
-            int articleCount = symbols.Length;
-            texts = new string[articleCount];
-
-            if (words == null || words.Length < articleCount)
-            {
-                string[][] resized = new string[articleCount][];
-
-                if (words != null)
-                    Array.Copy(words, resized, words.Length);
-
-                words = resized;
-            }
-
-            for (int i = 0; i < articleCount; i++)
-            {
-                string articleText = FormatArticleSentences(symbols[i]);
-                texts[i] = articleText;
-
-                List<string> currentList = words[i] != null
-                    ? new List<string>(words[i])
-                    : new List<string>();
-
-                HashSet<string> known = new HashSet<string>(currentList);
-
-                string[] extracted = GetWords(articleText);
-
-                for (int j = 0; j < extracted.Length; j++)
-                {
-                    string lower = extracted[j].ToLower();
-
-                    if (known.Add(lower))
-                    {
-                        currentList.Add(lower);
-                        answer++;
-                    }
-                }
-
-                words[i] = currentList.ToArray();
-            }
-
-            return answer;
-        }
-    }
+table = pairs.ToArray();
+// end
+return answer;
+}
+public int[,] Task4(string text)
+{
+int[,] answer = null;
+// code here
+if (string.IsNullOrEmpty(text))
+return null;
+string[] words = GetWords(text);
+if (words.Length == 0)
+return null;
+Dictionary<int, int> bySyllables = new Dictionary<int, int>();
+int maxSyllables = 0;
+for (int i = 0; i < words.Length; i++)
+{
+int syllables = CountSyllables(words[i]);
+if (syllables > maxSyllables)
+maxSyllables = syllables;
+bySyllables[syllables] = bySyllables.TryGetValue(syllables, out int c) ? c + 1 : 1;
+}
+answer = new int[maxSyllables, 2];
+for (int s = 1; s <= maxSyllables; s++)
+{
+answer[s - 1, 0] = s;
+answer[s - 1, 1] = bySyllables.TryGetValue(s, out int c) ? c : 0;
+}
+// end
+return answer;
+}
+public int Task5(char[][] symbols, ref string[][] words, out string[] texts)
+{
+int answer = 0;
+texts = null;
+// code here
+if (symbols == null)
+return 0;
+int articleCount = symbols.Length;
+texts = new string[articleCount];
+if (words == null || words.Length < articleCount)
+{
+string[][] resized = new string[articleCount][];
+if (words != null)
+Array.Copy(words, resized, words.Length);
+words = resized;
+}
+for (int i = 0; i < articleCount; i++)
+{
+string articleText = FormatArticleSentences(symbols[i]);
+texts[i] = articleText;
+List currentList = words[i] != null
+? new List(words[i])
+: new List();
+HashSet known = new HashSet(currentList);
+string[] extracted = GetWords(articleText);
+for (int j = 0; j < extracted.Length; j++)
+{
+string lower = extracted[j].ToLower();
+if (known.Add(lower))
+{
+currentList.Add(lower);
+answer++;
+}
+}
+words[i] = currentList.ToArray();
+}
+// end
+return answer;
+}
+}
 }
