@@ -30,7 +30,7 @@ namespace Lab6
 
         public string[] GetWords(string text)
         {
-            return Regex.Matches(text, @"[\p{L}`\-]+")
+            return Regex.Matches(text, @"[\p{L}`'\-’]+")
                 .Cast<Match>()
                 .Select(m => m.Value)
                 .ToArray();
@@ -106,7 +106,11 @@ namespace Lab6
 
         private bool IsWordCharacter(char c)
         {
-            return char.IsLetter(c) || c == '-' || c == '`';
+            return char.IsLetter(c) ||
+                   c == '-' ||
+                   c == '`' ||
+                   c == '\'' ||
+                   c == '’';
         }
 
         #endregion
