@@ -14,6 +14,14 @@ namespace Lab6
             double answer = 0;
             
             // code here
+            string sentencesText = Regex.Replace(text, @"(?<=\d)\.(?=\d)", "");
+    int sentences = Regex.Matches(sentencesText, @"[.!?]+").Count;
+    if (sentences == 0)
+        return 0;
+    int words = GetWords(text).Length;
+    string rest = Regex.Replace(text, PartPattern, "");
+    int marks = Regex.Matches(rest, @"\p{P}").Count;
+    return (double)(words + marks) / sentences;
 
             
             // end
@@ -25,6 +33,22 @@ namespace Lab6
             int answer = 0;
             
             // code here
+            const string vowelLetters = "аеёиоуыэюяaeiouyАЕЁИОУЫЭЮЯAEIOUY";
+    int answer = 0;
+    foreach (string word in GetWords(text))
+    {
+        int syllables = 0;
+        foreach (char letter in word)
+        {
+            if (Enumerable.Contains(vowelLetters, letter))
+                syllables++;
+        }
+        if (syllables == 0)
+            syllables = 1;
+        if (syllables == vowels)
+            answer++;
+    }
+    return answer;
 
             
             // end
@@ -36,6 +60,19 @@ namespace Lab6
             string answer = null;
             
             // code here
+            return Regex.Replace(text, PartPattern, part =>
+    {
+        string word = part.Value;
+        if (IsWord(word))
+        {
+            for (int i = 0; i < table.GetLength(0); i++)
+            {
+                if (word == table[i, 0])
+                    return table[i, 1];
+            }
+        }
+        return word;
+    });
 
             
             // end
@@ -47,6 +84,13 @@ namespace Lab6
             int answer = 0;
             
             // code here
+            int sum = 0;
+    foreach (char symbol in text)
+    {
+        if (symbol >= '0' && symbol <= '9')
+            sum += ConvertCharToInt(symbol);
+    }
+    return sum;
 
             
             // end
@@ -59,6 +103,15 @@ namespace Lab6
             letters = null;
 
             // code here
+            letters = new char[symbols.Length][];
+    int max = 0;
+    for (int i = 0; i < symbols.Length; i++)
+    {
+        string row = Regex.Replace(new string(symbols[i]), @"[^\p{L}]", "");
+        letters[i] = row.Distinct().ToArray();
+        max = Math.Max(max, letters[i].Length);
+    }
+    return max;
 
 
             // end
