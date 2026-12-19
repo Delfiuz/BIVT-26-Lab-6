@@ -128,11 +128,6 @@ namespace Lab6
             return char.IsLetterOrDigit(c) || c == '-' || c == '\'';
         }
 
-        private static bool IsWordChar(char c)
-        {
-            return char.IsLetter(c) || c == '-' || c == '\'';
-        }
-
         private static bool HasLetter(string token)
         {
             for (int i = 0; i < token.Length; i++)
@@ -168,20 +163,6 @@ namespace Lab6
             }
 
             return count == 0 ? 1 : count;
-        }
-
-        private static int CountNonOverlapping(string text, string pair)
-        {
-            int count = 0;
-            int idx = 0;
-
-            while ((idx = text.IndexOf(pair, idx, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                idx += 2;
-            }
-
-            return count;
         }
 
         private static string FormatArticleSentences(char[] raw)
@@ -233,11 +214,11 @@ namespace Lab6
 
             while (i < answer.Length)
             {
-                if (IsWordChar(answer[i]))
+                if (IsTokenChar(answer[i]))
                 {
                     int start = i;
 
-                    while (i < answer.Length && IsWordChar(answer[i]))
+                    while (i < answer.Length && IsTokenChar(answer[i]))
                         i++;
 
                     int left = start;
@@ -251,10 +232,12 @@ namespace Lab6
                            (answer[right] == '-' || answer[right] == '\''))
                         right--;
 
-                    if (left < right &&
-                        HasLetter(answer.Substring(left, right - left + 1)))
+                    if (left < right)
                     {
-                        answer = Reverse(answer, left, right);
+                        string token = answer.Substring(left, right - left + 1);
+
+                        if (HasLetter(token) && !HasDigit(token))
+                            answer = Reverse(answer, left, right);
                     }
                 }
                 else
@@ -305,7 +288,7 @@ namespace Lab6
             }
 
             if (current.Length > 0)
-                lines.Add(AddSpaces(current.ToString(), lineSize));
+                lines.Add(current.ToString());
 
             answer = lines.ToArray();
 
@@ -326,7 +309,8 @@ namespace Lab6
                 return text;
             }
 
-            Dictionary<string, int> firstSeen = new Dictionary<string, int>();
+            Dictionary<string, int> freq =
+                new Dictionary<string, int>(StringComparer.Ordinal);
 
             for (int i = 0; i < text.Length - 1; i++)
             {
@@ -334,22 +318,15 @@ namespace Lab6
                 {
                     string pair = text.Substring(i, 2);
 
-                    if (!firstSeen.ContainsKey(pair))
-                        firstSeen[pair] = i;
+                    freq[pair] = freq.TryGetValue(pair, out int c) ? c + 1 : 1;
                 }
             }
 
-            string[] topPairs = firstSeen
-                .Select(kv => new
-                {
-                    Pair = kv.Key,
-                    Count = CountNonOverlapping(text, kv.Key),
-                    FirstIndex = kv.Value
-                })
-                .OrderByDescending(x => x.Count)
-                .ThenBy(x => x.FirstIndex)
+            string[] topPairs = freq
+                .OrderByDescending(kv => kv.Value)
+                .ThenBy(kv => kv.Key, StringComparer.Ordinal)
                 .Take(n)
-                .Select(x => x.Pair)
+                .Select(kv => kv.Key)
                 .ToArray();
 
             char[] codes = GetUnmatchedCodes(text, topPairs.Length);
