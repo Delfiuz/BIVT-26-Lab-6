@@ -46,9 +46,6 @@ namespace Lab6
 
             int gaps = words.Length - 1;
             int totalSpaces = lineSize - lettersLength;
-            if (totalSpaces < gaps)
-                return trimmed;
-
             int baseSpaces = totalSpaces / gaps;
             int extraSpaces = totalSpaces % gaps;
 
@@ -70,9 +67,6 @@ namespace Lab6
         {
             if (text == null || n < 0)
                 return null;
-
-            if (n == 0)
-                return Array.Empty<char>();
 
             HashSet<char> used = new HashSet<char>(text);
             List<char> codes = new List<char>(n);
@@ -104,7 +98,7 @@ namespace Lab6
                         i++;
 
                     string candidate = text.Substring(start, i - start).Trim('-', '\'');
-                    if (HasLetter(candidate))
+                    if (HasLetter(candidate) && !HasDigit(candidate))
                         words.Add(candidate);
                 }
                 else
@@ -131,6 +125,16 @@ namespace Lab6
             return false;
         }
 
+        private static bool HasDigit(string token)
+        {
+            for (int i = 0; i < token.Length; i++)
+            {
+                if (char.IsDigit(token[i]))
+                    return true;
+            }
+            return false;
+        }
+
         private static int CountSyllables(string word)
         {
             const string vowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY";
@@ -141,6 +145,31 @@ namespace Lab6
                     count++;
             }
             return count == 0 ? 1 : count;
+        }
+
+        private static string FindBestPair(string text)
+        {
+            Dictionary<string, (int count, int firstIndex)> freq = new Dictionary<string, (int, int)>();
+            for (int i = 0; i < text.Length - 1; i++)
+            {
+                if (char.IsLetter(text[i]) && char.IsLetter(text[i + 1]))
+                {
+                    string pair = text.Substring(i, 2);
+                    if (freq.TryGetValue(pair, out var entry))
+                        freq[pair] = (entry.count + 1, entry.firstIndex);
+                    else
+                        freq[pair] = (1, i);
+                }
+            }
+
+            if (freq.Count == 0)
+                return null;
+
+            return freq
+                .OrderByDescending(kv => kv.Value.count)
+                .ThenBy(kv => kv.Value.firstIndex)
+                .First()
+                .Key;
         }
 
         private static string FormatArticleSentences(char[] raw)
@@ -178,7 +207,7 @@ namespace Lab6
             string answer = null;
 
             // code here
-            if (text == null)
+            if (string.IsNullOrEmpty(text))
                 return null;
 
             answer = text;
@@ -191,6 +220,9 @@ namespace Lab6
                     int start = i;
                     while (i < answer.Length && IsWordChar(answer[i]))
                         i++;
+
+                    if (start > 0 && char.IsDigit(answer[start - 1]))
+                        continue;
 
                     int left = start;
                     int right = i - 1;
@@ -207,8 +239,6 @@ namespace Lab6
                     i++;
                 }
             }
-
-            answer = answer.TrimEnd('\r', '\n');
             // end
 
             return answer;
@@ -227,8 +257,7 @@ namespace Lab6
                 return null;
 
             List<string> lines = new List<string>();
-            List<string> currentWords = new List<string>();
-            int currentLength = 0;
+            StringBuilder current = new StringBuilder();
 
             for (int i = 0; i < tokens.Length; i++)
             {
@@ -236,24 +265,24 @@ namespace Lab6
                 if (token.Length > lineSize)
                     return null;
 
-                int needed = currentWords.Count == 0 ? token.Length : currentLength + 1 + token.Length;
-                if (needed <= lineSize)
+                if (current.Length == 0)
                 {
-                    currentWords.Add(token);
-                    currentLength = needed;
+                    current.Append(token);
+                }
+                else if (current.Length + 1 + token.Length <= lineSize)
+                {
+                    current.Append(' ').Append(token);
                 }
                 else
                 {
-                    string joined = string.Join(" ", currentWords);
-                    lines.Add(currentWords.Count > 1 ? AddSpaces(joined, lineSize) : joined);
-                    currentWords.Clear();
-                    currentWords.Add(token);
-                    currentLength = token.Length;
+                    lines.Add(AddSpaces(current.ToString(), lineSize));
+                    current.Clear();
+                    current.Append(token);
                 }
             }
 
-            if (currentWords.Count > 0)
-                lines.Add(string.Join(" ", currentWords).TrimEnd());
+            if (current.Length > 0)
+                lines.Add(current.ToString());
 
             answer = lines.ToArray();
             // end
@@ -267,7 +296,7 @@ namespace Lab6
             table = null;
 
             // code here
-            if (text == null || n < 0)
+            if (string.IsNullOrEmpty(text) || n < 0)
                 return null;
 
             if (n == 0 || text.Length < 2)
@@ -276,57 +305,22 @@ namespace Lab6
                 return text;
             }
 
-            Dictionary<string, (int count, int firstIndex)> freq = new Dictionary<string, (int, int)>();
-            for (int i = 0; i < text.Length - 1; i++)
+            char[] codes = GetUnmatchedCodes(text, n);
+            List<(string, char)> pairs = new List<(string, char)>();
+            answer = text;
+
+            for (int step = 0; step < n && step < codes.Length; step++)
             {
-                if (char.IsLetter(text[i]) && char.IsLetter(text[i + 1]))
-                {
-                    string pair = text.Substring(i, 2);
-                    if (freq.TryGetValue(pair, out var entry))
-                        freq[pair] = (entry.count + 1, entry.firstIndex);
-                    else
-                        freq[pair] = (1, i);
-                }
+                string bestPair = FindBestPair(answer);
+                if (bestPair == null)
+                    break;
+
+                char code = codes[step];
+                pairs.Add((bestPair, code));
+                answer = answer.Replace(bestPair, code.ToString());
             }
 
-            string[] topPairs = freq
-                .OrderByDescending(kv => kv.Value.count)
-                .ThenBy(kv => kv.Value.firstIndex)
-                .Take(n)
-                .Select(kv => kv.Key)
-                .ToArray();
-
-            char[] codes = GetUnmatchedCodes(text, topPairs.Length);
-            int actualCount = codes == null ? 0 : Math.Min(topPairs.Length, codes.Length);
-
-            table = new (string, char)[actualCount];
-            Dictionary<string, char> map = new Dictionary<string, char>(actualCount);
-
-            for (int i = 0; i < actualCount; i++)
-            {
-                table[i] = (topPairs[i], codes[i]);
-                map[topPairs[i]] = codes[i];
-            }
-
-            StringBuilder sb = new StringBuilder(text.Length);
-            int idx = 0;
-            while (idx < text.Length)
-            {
-                if (idx < text.Length - 1)
-                {
-                    string pair = text.Substring(idx, 2);
-                    if (map.TryGetValue(pair, out char code))
-                    {
-                        sb.Append(code);
-                        idx += 2;
-                        continue;
-                    }
-                }
-                sb.Append(text[idx]);
-                idx++;
-            }
-
-            answer = sb.ToString().TrimEnd('\r', '\n');
+            table = pairs.ToArray();
             // end
 
             return answer;
