@@ -318,17 +318,10 @@ namespace Lab6
         public int Task5(char[][] symbols, ref string[][] words, out string[] texts)
         {
             int answer = 0;
-
             texts = new string[symbols.Length];
-
-            if (words == null)
-            {
-                words = new string[symbols.Length][];
-            }
 
             for (int i = 0; i < symbols.Length; i++)
             {
-               
                 string article = "";
                 bool newSentence = false;
 
@@ -339,6 +332,8 @@ namespace Lab6
                     {
                         continue;
                     }
+
+         
                     if (newSentence)
                     {
                         article += "\n";
@@ -346,36 +341,42 @@ namespace Lab6
                     }
 
                     article += c;
+                    bool decimalPoint = c == '.' &&
+                        j > 0 &&
+                        j < symbols[i].Length - 1 &&
+                        char.IsDigit(symbols[i][j - 1]) &&
+                        char.IsDigit(symbols[i][j + 1]);
 
-                    if (c == '.' || c == '!' || c == '?')
+                    if ((c == '.' && !decimalPoint) || c == '!' || c == '?')
                     {
                         newSentence = true;
                     }
                 }
 
                 texts[i] = article;
+
                 string[] articleWords = GetWords(article);
 
-               
-                string[] result = new string[words[i] == null
-                    ? articleWords.Length
-                    : words[i].Length + articleWords.Length];
-                int count = 0;
+                int oldCount = 0;
+
+                string[] result = new string[
+                    (words[i] == null ? 0 : words[i].Length) + articleWords.Length
+                ];
                 if (words[i] != null)
                 {
                     for (int j = 0; j < words[i].Length; j++)
                     {
                         string current = words[i][j].ToLowerInvariant();
 
-                        if (Array.IndexOf(result, current, 0, count) == -1)
+                        if (Array.IndexOf(result, current, 0, oldCount) == -1)
                         {
-                            result[count] = current;
-                            count++;
+                            result[oldCount] = current;
+                            oldCount++;
                         }
                     }
                 }
-                
-                int oldCount = count;
+
+                int count = oldCount;
                 for (int j = 0; j < articleWords.Length; j++)
                 {
                     string current = articleWords[j].ToLowerInvariant();
@@ -387,10 +388,8 @@ namespace Lab6
                     }
                 }
 
-             
                 answer += count - oldCount;
 
-              
                 words[i] = new string[count];
 
                 for (int j = 0; j < count; j++)
