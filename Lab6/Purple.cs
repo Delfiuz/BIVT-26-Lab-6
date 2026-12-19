@@ -336,7 +336,7 @@ namespace Lab6
          
                     if (newSentence)
                     {
-                        article += "\n";
+                        article += Environment.NewLine;
                         newSentence = false;
                     }
 
