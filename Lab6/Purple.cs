@@ -68,16 +68,18 @@ namespace Lab6
             int i = 0;
             while (i < text.Length)
             {
-                if (IsWordChar(text[i]))
+                if (IsTokenChar(text[i]))
                 {
                     int j = i;
                     bool hasLetter = false;
-                    while (j < text.Length && IsWordChar(text[j]))
+                    bool hasDigit = false;
+                    while (j < text.Length && IsTokenChar(text[j]))
                     {
                         if (IsLetter(text[j])) hasLetter = true;
+                        if (IsDigit(text[j])) hasDigit = true;
                         j++;
                     }
-                    if (hasLetter)
+                    if (hasLetter && !hasDigit)
                     {
                         list[count] = text.Substring(i, j - i);
                         count++;
@@ -117,9 +119,14 @@ namespace Lab6
             return s.ToUpper() != s.ToLower();
         }
 
-        private bool IsWordChar(char c)
+        private bool IsDigit(char c)
         {
-            return IsLetter(c) || c == '-' || c == '\'';
+            return "0123456789".IndexOf(c) >= 0;
+        }
+
+        private bool IsTokenChar(char c)
+        {
+            return IsLetter(c) || IsDigit(c) || c == '-' || c == '\'';
         }
 
         private bool IsVowel(char c)
@@ -149,7 +156,7 @@ namespace Lab6
 
         private string SentencesToLines(char[] symbols)
         {
-            char[] buffer = new char[symbols.Length * 2];
+            char[] buffer = new char[symbols.Length * 2 + 2];
             int count = 0;
             int i = 0;
             while (i < symbols.Length)
@@ -166,11 +173,16 @@ namespace Lab6
                         count++;
                         i++;
                     }
-                    while (i < symbols.Length && IsSpace(symbols[i])) i++;
-                    if (i < symbols.Length)
+                    if (i == symbols.Length || IsSpace(symbols[i]))
                     {
-                        buffer[count] = '\n';
-                        count++;
+                        while (i < symbols.Length && IsSpace(symbols[i])) i++;
+                        if (i < symbols.Length)
+                        {
+                            buffer[count] = '\r';
+                            count++;
+                            buffer[count] = '\n';
+                            count++;
+                        }
                     }
                 }
             }
@@ -215,11 +227,16 @@ namespace Lab6
             int i = 0;
             while (i < answer.Length)
             {
-                if (IsWordChar(answer[i]))
+                if (IsTokenChar(answer[i]))
                 {
                     int j = i;
-                    while (j < answer.Length && IsWordChar(answer[j])) j++;
-                    answer = Reverse(answer, i, j - 1);
+                    bool hasDigit = false;
+                    while (j < answer.Length && IsTokenChar(answer[j]))
+                    {
+                        if (IsDigit(answer[j])) hasDigit = true;
+                        j++;
+                    }
+                    if (!hasDigit) answer = Reverse(answer, i, j - 1);
                     i = j;
                 }
                 else i++;
@@ -259,7 +276,7 @@ namespace Lab6
             }
             if (cur.Length > 0)
             {
-                lines[count] = AddSpaces(cur, lineSize);
+                lines[count] = cur;
                 count++;
             }
 
