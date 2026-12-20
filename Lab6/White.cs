@@ -11,26 +11,26 @@ namespace Lab6
 
         public double Task1(string text)
         {
-            static string[] GetWordsCount(string text)
+            static int[] GetWordsCount(string text)
             {
                 int k = 0;
-                for (int i = 0; i < text.Length(); i++)
+                for (int i = 0; i < text.GetLength(); i++)
                 {
                     if (text[i] == ' ')
                     {
                         k++;
                     }
-                    if (IsPunctuation(text[i]))
+                    if (IsPunctuation(char text[i]))
                     {
                         k++;
                     }
                 }
                 return k;
             }
-            static string[] GetSentenses(string text)
+            static int[] GetSentenses(string text)
             {
                 int k = 0;
-                for (int i = 0; i < text.Length(); i++)
+                for (int i = 0; i < text.GetLength(); i++)
                 {
                     if (text[i] == '?')
                     {
@@ -52,10 +52,10 @@ namespace Lab6
         }
         public int Task2(string text, int vowels)
         {
-            char punctuations = new char[] {'.', '!', '?', ',', ':', '\'' , ';', '–', '(', ')', '[', ']', '{', '}', '/' };
+            char[] punctuations = new char[] {'.', '!', '?', ',', ':', '\'' , ';', '–', '(', ')', '[', ']', '{', '}', '/' };
             static string[] GetWords(string text)
             {
-                string[] words = text.split(punctuations, StringSplitOptions.RemoveEmptyEntries);
+                string[] words = text.Split(punctuations, StringSplitOptions.RemoveEmptyEntries);
                 return words;
             }
             int answer = 0;
@@ -65,7 +65,7 @@ namespace Lab6
                 int k = 0;
                 foreach (char b in a)
                 {
-                    if (a.IsVowel)
+                    if (b.IsVowel)
                     {
                         k++;
                     }
@@ -87,15 +87,15 @@ namespace Lab6
         {
             int ConvertCharToInt (char a)
             {
-                if (a = '0')
+                if (a == '0')
                 {
                     return 0;
                 }
-                if (a = '1')
+                if (a == '1')
                 {
                     return 1;
                 }
-                if (a = '2')
+                if (a == '2')
                 {
                     return 2;
                 }
@@ -103,35 +103,36 @@ namespace Lab6
                 {
                     return 3;
                 }
-                if (a = '4')
+                if (a == '4')
                 {
                     return 4;
                 }
-                if (a = '5')
+                if (a == '5')
                 {
                     return 5;
                 }
-                if (a = '6')
+                if (a == '6')
                 {
                     return 6;
                 }
-                if (a = '7')
+                if (a == '7')
                 {
                     return 7;
                 }
-                if (a = '8')
+                if (a == '8')
                 {
                     return 8;
                 }
-                if (a = '9')
+                if (a == '9')
                 {
                     return 9;
                 }
+                return "not stated"
             }
             int answer = 0;
             foreach (char i in text)
             {
-                if (i = '1' || i = '2' || i = '3' || i = '4' || i = '5' || i = '6' || i = '7' || i = '8' || i = '9' || i = '0')
+                if (i == '1' || i == '2' || i == '3' || i == '4' || i == '5' || i == '6' || i == '7' || i == '8' || i == '9' || i == '0')
                 {
                     answer+= ConvertCharToInt(i);
                 }
@@ -144,9 +145,9 @@ namespace Lab6
             int count = 0;
             foreach (char[] a in symbols)
             {
-                for (int i = 0; i < a.Length(); i++)
+                for (int i = 0; i < a.GetLength(); i++)
                 {
-                    for (int j = 0; j < a.Length()-i-1; j++)
+                    for (int j = 0; j < a.GetLength()-i-1; j++)
                     {
                         if (a[j] > a[j + 1])
                         {
@@ -157,7 +158,7 @@ namespace Lab6
                     }
                 }
                 int k = 1;
-                for (int i = 1; i < a.Length(); i++)
+                for (int i = 1; i < a.GetLength(); i++)
                 {
                     if (a[i] != a[i - 1])
                     {
@@ -171,7 +172,7 @@ namespace Lab6
                 char[] lettertwo = new char[k];
                 lettertwo[0] = a[0];
                 int ik = 1;
-                for (int i = 1; i < a.Length(); i++)
+                for (int i = 1; i < a.GetLength(); i++)
                 {
                     if (a[i] != a[i - 1])
                     {
