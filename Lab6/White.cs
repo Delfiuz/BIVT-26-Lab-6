@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Lab6
 {
@@ -8,61 +8,169 @@ namespace Lab6
 
 
         #endregion
-        
+
         public double Task1(string text)
         {
-            double answer = 0;
-            
-            // code here
-
-            
-            // end
-
+            static string[] GetWordsCount(string text)
+            {
+                int k = 0;
+                for (int i = 0; i < text.Length(); i++)
+                {
+                    if (text[i] == ' ')
+                    {
+                        k++;
+                    }
+                    if (IsPunctuation(text[i]))
+                    {
+                        k++
+                    }
+                }
+                return k;
+            }
+            static string[] GetSentenses(string text)
+            {
+                int k = 0;
+                for (int i = 0; i < text.Length(); i++)
+                {
+                    if (text[i] == '?')
+                    {
+                        k++;
+                    }
+                    if (text[i] == '!')
+                    {
+                        k++;
+                    }
+                    if (text[i] == '.')
+                    {
+                        k++;
+                    }
+                }
+                return k;
+            }
+            int answer = GetWordsCount(text)/GetSentenses(text)
             return answer;
         }
         public int Task2(string text, int vowels)
         {
+            char punctuations = new char[] {'.', '!', '?', ',', ':', '\', '"', ';', '–', '(', ')', '[', ']', '{', '}', '/'}
+            static string[] GetWords(string text)
+            {
+                string[] words = text.split(punctuations, StringSplitOptions.RemoveEmptyEntries);
+                return words;
+            }
             int answer = 0;
-            
-            // code here
-
-            
-            // end
-
+            string[] words = GetWords(text)
+            foreach (string a in words)
+            {
+                int k = 0;
+                foreach (char b in a)
+                {
+                    if (a.IsVowel)
+                    {
+                        k++;
+                    }
+                    if (k == vowels)
+                    {
+                        answer++;
+                    }
+                }
+            }
             return answer;
         }
         public string Task3(string text, string[,] table)
         {
             string answer = null;
-            
-            // code here
-
-            
-            // end
 
             return answer;
         }
         public int Task4(string text)
         {
+            int ConvertCharToInt (char a)
+            {
+                if (a = '0')
+                {
+                    return 0;
+                }
+                if (a = '1')
+                {
+                    return 1;
+                }
+                if (a = '2')
+                {
+                    return 2;
+                }
+                if (a = '3')
+                {
+                    return 3;
+                }
+                if (a = '4')
+                {
+                    return 4;
+                }
+                if (a = '5')
+                {
+                    return 5;
+                }
+                if (a = '6')
+                {
+                    return 6;
+                }
+                if (a = '7')
+                {
+                    return 7;
+                }
+                if (a = '8')
+                {
+                    return 8;
+                }
+                if (a = '9')
+                {
+                    return 9;
+                }
+            }
             int answer = 0;
-            
-            // code here
-
-            
-            // end
-
+            foreach (char i in text)
+            {
+                if (i = '1' || i = '2' || i = '3' || i = '4' || i = '5' || i = '6' || i = '7' || i = '8' || i = '9' || i = '0')
+                {
+                    answer+= ConvertCharToInt(i);
+                }
+            }
             return answer;
         }
         public int Task5(char[][] symbols, out char[][] letters)
         {
             int answer = 0;
-            letters = null;
-
-            // code here
-
-
-            // end
-            
+            int count = 0;
+            foreach (char[] a in symbols)
+            {
+                for (int i = 0; i < a.Length(); i++)
+                {
+                    for (int j = 0; j < a.Length()-i-1; j++)
+                    {
+                        if (a[j] > a[j + 1])
+                        {
+                            char temp = a[j];
+                            a[j] = a[j + 1];
+                            a[j + 1] = temp;
+                        }
+                    }
+                }
+                int k = 1;
+                for (int i = 1; i < a.Length(); i++)
+                {
+                    if (a[i] != a[i - 1])
+                    {
+                        k++;
+                    }
+                }
+                if (answer < k)
+                {
+                    answer = k;
+                }
+                for 
+                count++;
+            }
             return answer;
         }
     }
