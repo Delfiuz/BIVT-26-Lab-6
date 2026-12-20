@@ -20,7 +20,8 @@ namespace Lab6
                     {
                         k++;
                     }
-                    if (IsPunctuation(char text[i]))
+                    char temp = text[i];
+                    if (IsPunctuation(temp))
                     {
                         k++;
                     }
@@ -127,7 +128,7 @@ namespace Lab6
                 {
                     return 9;
                 }
-                return "not stated"
+                return "not stated";
             }
             int answer = 0;
             foreach (char i in text)
