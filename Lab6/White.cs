@@ -22,7 +22,7 @@ namespace Lab6
                     }
                     if (IsPunctuation(text[i]))
                     {
-                        k++
+                        k++;
                     }
                 }
                 return k;
@@ -47,19 +47,19 @@ namespace Lab6
                 }
                 return k;
             }
-            int answer = GetWordsCount(text)/GetSentenses(text)
+            int answer = GetWordsCount(text) / GetSentenses(text);
             return answer;
         }
         public int Task2(string text, int vowels)
         {
-            char punctuations = new char[] {'.', '!', '?', ',', ':', '\', '"', ';', '–', '(', ')', '[', ']', '{', '}', '/'}
+            char punctuations = new char[] {'.', '!', '?', ',', ':', '\'' , ';', '–', '(', ')', '[', ']', '{', '}', '/' };
             static string[] GetWords(string text)
             {
                 string[] words = text.split(punctuations, StringSplitOptions.RemoveEmptyEntries);
                 return words;
             }
             int answer = 0;
-            string[] words = GetWords(text)
+            string[] words = GetWords(text);
             foreach (string a in words)
             {
                 int k = 0;
@@ -168,7 +168,18 @@ namespace Lab6
                 {
                     answer = k;
                 }
-                for 
+                char[] lettertwo = new char[k];
+                lettertwo[0] = a[0];
+                int ik = 1;
+                for (int i = 1; i < a.Length(); i++)
+                {
+                    if (a[i] != a[i - 1])
+                    {
+                        lettertwo[ik] = a[i];
+                        ik++;
+                    }
+                }
+                letters[count] = lettertwo;
                 count++;
             }
             return answer;
