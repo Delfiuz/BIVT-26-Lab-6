@@ -11,6 +11,7 @@ namespace Lab6
 
         public double Task1(string text)
         {
+            char[] punctuations = new char[] { '.', '!', '?', ',', ':', '\'', ';', '–', '(', ')', '[', ']', '{', '}', '/' };
             static int[] GetWordsCount(string text)
             {
                 int k = 0;
@@ -21,10 +22,15 @@ namespace Lab6
                         k++;
                     }
                     char temp = text[i];
-                    if (IsPunctuation(temp))
+                    int Flag = 0;
+                    for (int l = 0; l < punctuations.Length; l++)
                     {
-                        k++;
+                        if (temp == punctuations[l])
+                        {
+                            Flag = 1;
+                        }
                     }
+                    k += Flag;
                 }
                 return k;
             }
