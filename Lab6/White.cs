@@ -21,7 +21,7 @@ namespace Lab6
                         k++;
                     }
                     char temp = text[i];
-                    if (IsPunctuation(string temp))
+                    if (IsPunctuation(temp))
                     {
                         k++;
                     }
