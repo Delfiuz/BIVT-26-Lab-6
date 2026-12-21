@@ -14,7 +14,7 @@ namespace Lab6
             static int[] GetWordsCount(string text)
             {
                 int k = 0;
-                for (int i = 0; i < sizeof(string text); i++)
+                for (int i = 0; i < text.Length; i++)
                 {
                     if (text[i] == ' ')
                     {
@@ -31,7 +31,7 @@ namespace Lab6
             static int[] GetSentenses(string text)
             {
                 int k = 0;
-                for (int i = 0; i < sizeof(string text); i++)
+                for (int i = 0; i < text.Length; i++)
                 {
                     if (text[i] == '?')
                     {
@@ -146,9 +146,9 @@ namespace Lab6
             int count = 0;
             foreach (char[] a in symbols)
             {
-                for (int i = 0; i < sizeof(string a); i++)
+                for (int i = 0; i < a.Length; i++)
                 {
-                    for (int j = 0; j < sizeof(string a) - i-1; j++)
+                    for (int j = 0; j < a.Length - i-1; j++)
                     {
                         if (a[j] > a[j + 1])
                         {
@@ -159,7 +159,7 @@ namespace Lab6
                     }
                 }
                 int k = 1;
-                for (int i = 1; i < sizeof(string a); i++)
+                for (int i = 1; i < a.Length; i++)
                 {
                     if (a[i] != a[i - 1])
                     {
@@ -173,7 +173,7 @@ namespace Lab6
                 char[] lettertwo = new char[k];
                 lettertwo[0] = a[0];
                 int ik = 1;
-                for (int i = 1; i < sizeof(string a); i++)
+                for (int i = 1; i < a.Length; i++)
                 {
                     if (a[i] != a[i - 1])
                     {
