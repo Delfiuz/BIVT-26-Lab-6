@@ -191,7 +191,7 @@ namespace Lab6
                         ik++;
                     }
                 }
-                letters[count][] = lettertwo;
+                letters[count][0:lettertwo.Length-1] = lettertwo;
                 count++;
             }
             return answer;
