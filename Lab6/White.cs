@@ -67,7 +67,7 @@ namespace Lab6
             }
             int answer = 0;
             string[] words = GetWords(text);
-            char[] vowels = new char[] {'Ё','У','Е','А','О','Э','Я','И','Ю','ё','у','е','а','о','э','я','и','ю','e','y','u','i','o','a','E','Y','U','I','O','A'}
+            char[] vowels = new char[] { 'Ё', 'У', 'Е', 'А', 'О', 'Э', 'Я', 'И', 'Ю', 'ё', 'у', 'е', 'а', 'о', 'э', 'я', 'и', 'ю', 'e', 'y', 'u', 'i', 'o', 'a', 'E', 'Y', 'U', 'I', 'O', 'A' };
             foreach (string a in words)
             {
                 int k = 0;
