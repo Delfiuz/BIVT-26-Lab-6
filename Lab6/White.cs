@@ -192,7 +192,10 @@ namespace Lab6
                     }
                 }
                 letters[count] = new char[lettertwo.Length];
-                letters[count] = lettertwo;
+                for (int i = 0; i < lettertwo.Length; i++)
+                {
+                    lettertwo[count][i] = lettertwo[i];
+                }
                 count++;
             }
             return answer;
