@@ -11,9 +11,9 @@ namespace Lab6
 
         public double Task1(string text)
         {
-            char[] punctuations = new char[] { '.', '!', '?', ',', ':', '\'', ';', '–', '(', ')', '[', ']', '{', '}', '/' };
-            static int[] GetWordsCount(string text)
+            static int GetWordsCount(string text)
             {
+                char[] punctuations = new char[] { '.', '!', '?', ',', ':', '\'', ';', '–', '(', ')', '[', ']', '{', '}', '/' };
                 int k = 0;
                 for (int i = 0; i < text.Length; i++)
                 {
@@ -34,7 +34,7 @@ namespace Lab6
                 }
                 return k;
             }
-            static int[] GetSentenses(string text)
+            static int GetSentenses(string text)
             {
                 int k = 0;
                 for (int i = 0; i < text.Length; i++)
@@ -59,9 +59,9 @@ namespace Lab6
         }
         public int Task2(string text, int vowels)
         {
-            char[] punctuations = new char[] {'.', '!', '?', ',', ':', '\'' , ';', '–', '(', ')', '[', ']', '{', '}', '/' };
             static string[] GetWords(string text)
             {
+                char[] punctuations = new char[] { '.', '!', '?', ',', ':', '\'', ';', '–', '(', ')', '[', ']', '{', '}', '/' };
                 string[] words = text.Split(punctuations, StringSplitOptions.RemoveEmptyEntries);
                 return words;
             }
@@ -72,14 +72,14 @@ namespace Lab6
                 int k = 0;
                 foreach (char b in a)
                 {
-                    if (b.IsVowel)
+                    if (IsVowel(b))
                     {
                         k++;
                     }
-                    if (k == vowels)
-                    {
-                        answer++;
-                    }
+                }
+                if (k == vowels)
+                {
+                    answer++;
                 }
             }
             return answer;
@@ -106,7 +106,7 @@ namespace Lab6
                 {
                     return 2;
                 }
-                if (a = '3')
+                if (a == '3')
                 {
                     return 3;
                 }
@@ -134,7 +134,7 @@ namespace Lab6
                 {
                     return 9;
                 }
-                return "not stated";
+                return 999;
             }
             int answer = 0;
             foreach (char i in text)
@@ -187,7 +187,11 @@ namespace Lab6
                         ik++;
                     }
                 }
-                letters[count] = lettertwo;
+                letters[count] = [] * lettertwo.Length;
+                for (int i = 0; i < lettertwo.Length; i++)
+                {
+                    letters[count][i] = lettertwo[i];
+                }
                 count++;
             }
             return answer;
