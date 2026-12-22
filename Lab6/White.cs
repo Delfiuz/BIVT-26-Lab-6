@@ -67,15 +67,15 @@ namespace Lab6
             }
             int answer = 0;
             string[] words = GetWords(text);
-            char[] vowelss = new char[] { 'Ё', 'У', 'Е', 'А', 'О', 'Э', 'Я', 'И', 'Ю', 'ё', 'у', 'е', 'а', 'о', 'э', 'я', 'и', 'ю', 'e', 'y', 'u', 'i', 'o', 'a', 'E', 'Y', 'U', 'I', 'O', 'A' };
+            char[] vowels = new char[] {'Ё','У','Е','А','О','Э','Я','И','Ю','ё','у','е','а','о','э','я','и','ю','e','y','u','i','o','a','E','Y','U','I','O','A'};
             foreach (string a in words)
             {
                 int k = 0;
                 foreach (char b in a)
                 {
-                    for (int j = 0; j < vowelss.Length; j++)
+                    for (int j = 0; j < vowels.Length; j++)
                     {
-                        if (b == vowelss[j])
+                        if (b == vowels[j])
                         {
                             k++;
                         }
@@ -191,12 +191,7 @@ namespace Lab6
                         ik++;
                     }
                 }
-                letters[count] = {'0'* lettertwo.Length}
-                ;
-                for (int i = 0; i < lettertwo.Length; i++)
-                {
-                    letters[count][i] = lettertwo[i];
-                }
+                letters[count] = lettertwo;
                 count++;
             }
             return answer;
