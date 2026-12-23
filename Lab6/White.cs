@@ -154,6 +154,7 @@ namespace Lab6
         {
             int answer = 0;
             int count = 0;
+            int lengths = new int[symbols.GetLength(0)];
             foreach (char[] a in symbols)
             {
                 for (int i = 0; i < a.Length; i++)
@@ -191,12 +192,27 @@ namespace Lab6
                         ik++;
                     }
                 }
-                new char[][] letters[i] = new char[lettertwo.Length];
-                for (int i = 0; i < lettertwo.Length; i++)
-                {
-                    letters[count][i] = lettertwo[i];
-                }
+                lengths[count] = lettertwo.Length;
                 count++;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                char[] letters[i] = new char[lengths[i]];
+            }
+            count = 0;
+            foreach (char a in symbols)
+            {
+                int ikk = 1;
+                letters[count][0] = a[0];
+                for (int i = 1; i < a.Length; i++)
+                {
+                    if (a[i] != a[i - 1])
+                    {
+                        letters[count][ikk] = a[i];
+                        ikk++;
+                    }
+                }
+                count++
             }
             return answer;
         }
