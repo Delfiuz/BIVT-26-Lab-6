@@ -197,7 +197,7 @@ namespace Lab6
             }
             for (int i = 0; i < count; i++)
             {
-                char[] letters[i] = new char[lengths[i]];
+                new char[][] letters[i] = new char[lengths[i]];
             }
             count = 0;
             foreach (char a in symbols)
@@ -212,7 +212,7 @@ namespace Lab6
                         ikk++;
                     }
                 }
-                count++
+                count++;
             }
             return answer;
         }
